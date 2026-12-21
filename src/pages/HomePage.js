@@ -51,6 +51,42 @@ const stats = [
   { label: 'Customer Satisfaction', value: '4.9/5' },
 ];
 
+// A category the admin set to "moving" (Admin_Desktop/090): its products
+// scroll by on their own, marquee style. Hovering or touching pauses it; with
+// "reduce motion" on it is an ordinary scrollable row.
+function MovingProducts({ products }) {
+  // Enough copies to fill a wide screen, then the whole run twice so the
+  // animation can loop from the halfway point without a jump.
+  const copies = Math.max(1, Math.ceil(8 / products.length));
+  const run = Array.from({ length: copies }, () => products).flat();
+  const seconds = Math.max(20, run.length * 5);
+
+  return (
+    <div className="marquee -mx-4 pb-4" style={{ '--marquee-duration': `${seconds}s` }}>
+      <div className="marquee-track">
+        {[0, 1].map((half) => (
+          <div key={half} className="flex">
+            {run.map((product, i) => {
+              // Repeats are for the eye only: out of the tab order and screen readers.
+              const copy = half === 1 || i >= products.length;
+              return (
+                <div
+                  key={`${product.id}-${i}`}
+                  className={`pl-3 sm:pl-5 first:pl-4 ${copy ? 'marquee-copy' : ''}`}
+                  inert={copy || undefined}
+                  aria-hidden={copy || undefined}
+                >
+                  <ProductCard product={product} compact />
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function HomePage() {
   const [banners, setBanners] = useState({});
   const [categories, setCategories] = useState([]);
@@ -186,11 +222,15 @@ function HomePage() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   </Link>
                 </div>
-                <div className="-mx-4 px-4 flex gap-3 sm:gap-5 overflow-x-auto pb-4 snap-x" style={{ scrollbarWidth: 'none' }}>
-                  {cat.products.slice(0, 12).map((product) => (
-                    <div key={product.id} className="snap-start"><ProductCard product={product} compact /></div>
-                  ))}
-                </div>
+                {cat.isMoving ? (
+                  <MovingProducts products={cat.products.slice(0, 12)} />
+                ) : (
+                  <div className="-mx-4 px-4 flex gap-3 sm:gap-5 overflow-x-auto pb-4 snap-x" style={{ scrollbarWidth: 'none' }}>
+                    {cat.products.slice(0, 12).map((product) => (
+                      <div key={product.id} className="snap-start"><ProductCard product={product} compact /></div>
+                    ))}
+                  </div>
+                )}
               </section>
             ))}
           </>

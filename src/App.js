@@ -14,6 +14,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import ProfilePage from './pages/ProfilePage';
 import TrackOrders from './pages/TrackOrders';
+import WarehouseUploads from './pages/WarehouseUploads';
 import { CartProvider } from './context/CartContext';
 
 export default function App() {
@@ -39,6 +40,10 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/track-orders" element={<TrackOrders />} />
             <Route path="/track-orders/:trackingId" element={<TrackOrders />} />
+            <Route path="/warehouse_Uploads" element={<WarehouseUploads />} />
+            {/* Links the warehouse app printed before /warehouse_Uploads */}
+            <Route path="/video-upload" element={<WarehouseUploads />} />
+            <Route path="/photo-upload" element={<WarehouseUploads />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Router>

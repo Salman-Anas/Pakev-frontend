@@ -52,6 +52,38 @@ function TrackingSteps({ steps }) {
   );
 }
 
+// What the battery department wrote while making each battery and when they
+// handed it over.
+function BatteryNotes({ notes }) {
+  return (
+    <div className="mb-8">
+      <h3 className="font-bold mb-3">Battery progress</h3>
+      <ol className="divide-y divide-gray-100 border border-gray-100 rounded-2xl overflow-hidden">
+        {notes.map((n) => (
+          <li key={n.id} className="flex items-start gap-4 p-4 bg-white">
+            <span
+              className={`mt-0.5 flex-none h-6 w-6 rounded-full flex items-center justify-center ${n.status === 'delivered' ? 'bg-green-600 text-white' : 'bg-orange-500 text-white'}`}
+              aria-hidden="true"
+            >
+              {n.status === 'delivered'
+                ? <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                : <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>}
+            </span>
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p className="font-semibold text-gray-900">{n.label}</p>
+                <p className="text-xs text-gray-500">{formatDateTime(n.at)}</p>
+              </div>
+              <p className="text-xs text-gray-500 mt-0.5">{n.product}</p>
+              {n.note && <p className="text-sm text-gray-700 mt-1 whitespace-pre-line break-words">{n.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function OrderTracking({ order, phone }) {
   const delivery = order.delivery || {};
   // Customer care can add charges or a discount on top of the items.
@@ -102,6 +134,8 @@ function OrderTracking({ order, phone }) {
           )}
         </div>
       )}
+
+      {order.batteryNotes?.length > 0 && <BatteryNotes notes={order.batteryNotes} />}
 
       <h3 className="font-bold mb-1">Order details</h3>
       {order.kind === 'customer' && (

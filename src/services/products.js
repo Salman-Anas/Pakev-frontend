@@ -107,7 +107,7 @@ export async function fetchWebsiteProduct(id) {
 }
 
 // The website categories (Admin_Desktop/078) that are visible, in their
-// order: { id, name, label, slug, description, image, inNavbar }. Null when
+// order: { id, name, label, slug, description, image, inNavbar, isMoving }. Null when
 // 078 has not been run, so callers fall back to grouping by products.category.
 let categoriesPromise = null;
 
@@ -115,12 +115,15 @@ export function fetchWebsiteCategories() {
   if (!categoriesPromise) {
     categoriesPromise = (async () => {
       if (!supabase) throw new Error('Supabase is not configured');
-      const { data, error } = await supabase
+      const select = (columns) => supabase
         .from('website_categories')
-        .select('id, name, slug, description, image_path, sort_order, in_navbar')
+        .select(columns)
         .eq('is_visible', true)
         .order('sort_order')
         .order('name');
+      // is_moving: Admin_Desktop/090; without it nothing moves.
+      let { data, error } = await select('id, name, slug, description, image_path, sort_order, in_navbar, is_moving');
+      if (error?.code === '42703') ({ data, error } = await select('id, name, slug, description, image_path, sort_order, in_navbar'));
       if (error) {
         if (isMissingTable(error)) return null;
         throw new Error(error.message);
@@ -133,6 +136,7 @@ export function fetchWebsiteCategories() {
         description: c.description || '',
         image: websiteContentUrl(c.image_path),
         inNavbar: c.in_navbar,
+        isMoving: Boolean(c.is_moving),
       }));
     })();
     categoriesPromise.catch(() => { categoriesPromise = null; });
@@ -166,7 +170,7 @@ export async function fetchCategoriesWithProducts() {
   const groups = new Map();
   products.forEach((p) => {
     const key = p.category || 'other';
-    if (!groups.has(key)) groups.set(key, { name: key, label: p.categoryLabel, slug: categorySlug(key), description: '', image: null, inNavbar: true, products: [] });
+    if (!groups.has(key)) groups.set(key, { name: key, label: p.categoryLabel, slug: categorySlug(key), description: '', image: null, inNavbar: true, isMoving: false, products: [] });
     groups.get(key).products.push(p);
   });
   return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label));
